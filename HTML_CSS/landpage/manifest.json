@@ -1,0 +1,55 @@
+
+{
+  "background_color": "#cac305",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Concurso Estudo",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Concurso Estudo",
+  "start_url": "./",
+  "theme_color": "#0ebfbd",
+  "id": "./",
+  "icons": [
+    {
+      "src": "./imgs/windows/Square150x150Logo.scale-100.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "150x150"
+    },
+    {
+      "src": "./imgs/android/launchericon-192x192.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./imgs/android/launchericon-512x512.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "512x512"
+    },
+    {
+      "src": "./imgs/ios/192.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./imgs/ios/512.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "512x512"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./imgs/screenshots/Screenshot_9.png",
+      "sizes": "1360x630",
+      "type": "image/png",
+      "platform": "wide"
+    }
+  ],
+  "description": "Aplicativo para estudo",
+  "lang": "pt-BR"
+}

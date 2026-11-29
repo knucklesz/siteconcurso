@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="manifest" href="./manifest.json">
+
+    <meta name="theme-color" content="#0ebfbd">
+
+    <title>DocumentsSSS</title>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    await navigator.serviceWorker.register('./pwabuilder-sw.js');
+                    console.log('Service Worker registrado!');
+                } catch (error) {
+                    console.error('Erro:', error);
+                }
+            });
+        }
+    </script>
+</head>
+
+<body>
+
+    <embed
+        src="./Alisson.pdf"
+        width="100%"
+        height="900px"
+        type="application/pdf"
+    />
+
+</body>
+</html>

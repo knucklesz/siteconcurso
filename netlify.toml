@@ -1,0 +1,5 @@
+# Static HTML site (no framework, no package manager, no build step).
+# The deployable files live in HTML_CSS/landpage.
+[build]
+  publish = "HTML_CSS/landpage"
+  command = ""

@@ -11,21 +11,49 @@
 
     <title>DocumentsSSS</title>
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', async () => {
-                try {
-                    await navigator.serviceWorker.register('./pwabuilder-sw.js');
-                    console.log('Service Worker registrado!');
-                } catch (error) {
-                    console.error('Erro:', error);
-                }
-            });
-        }
-    </script>
+    
 </head>
 
 <body>
+
+
+<script>
+    if ("serviceWorker" in navigator) {
+
+        window.addEventListener("load", async () => {
+
+            try {
+                const registro =
+                    await navigator.serviceWorker.register(
+                        "/pwabuilder-sw.js",
+                        { scope: "/" }
+                    );
+
+                alert(
+                    "Service Worker registrado com sucesso!\n" +
+                    "Escopo: " + registro.scope
+                );
+
+                console.log(
+                    "Service Worker registrado:", registro
+                );
+
+            } catch (erro) {
+
+                alert(
+                    "Erro ao registrar Service Worker:\n" +
+                    erro.message
+                );
+
+                console.error(erro);
+            }
+        });
+
+    } else {
+        alert("Service Worker não suportado.");
+    }
+</script>
+
 
     <body>
 

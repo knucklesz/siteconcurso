@@ -3,3 +3,4 @@
 [build]
   publish = "HTML_CSS/landpage"
   command = ""
+  functions = "netlify/functions"

@@ -73,8 +73,36 @@ async function inscreverDispositivo() {
             });
         }
 
-        status.textContent =
-            "Dispositivo inscrito com sucesso no Web Push!";
+       
+status.textContent =
+    "Salvando inscrição no servidor...";
+
+const resposta = await fetch(
+    "/.netlify/functions/subscribe",
+    {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(inscricao.toJSON())
+    }
+);
+
+const resultado = await resposta.json();
+
+if (!resposta.ok || !resultado.sucesso) {
+
+    throw new Error(
+        resultado.erro ||
+        "Não foi possível salvar a inscrição."
+    );
+}
+
+status.textContent =
+    "Notificações automáticas cadastradas com sucesso!";
+
 
         console.log("Inscrição Web Push concluída.");
 

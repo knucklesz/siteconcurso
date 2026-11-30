@@ -8,11 +8,17 @@ const btnTestar = document.getElementById(
 );
 
 btnAtivar.addEventListener("click", async () => {
+
     try {
+
         const permissao =
             await Notification.requestPermission();
 
-        alert("Permissão: " + permissao);
+        if (permissao === "granted") {
+            alert("Notificações ativadas!");
+        } else {
+            alert("Permissão não concedida.");
+        }
 
     } catch (erro) {
         alert("Erro: " + erro.message);
@@ -20,50 +26,48 @@ btnAtivar.addEventListener("click", async () => {
 });
 
 btnTestar.addEventListener("click", async () => {
-    alert("Iniciando teste de notificação...");
 
     try {
-        if (!("serviceWorker" in navigator)) {
-            alert("Service Worker não suportado.");
-            return;
-        }
 
         if (Notification.permission !== "granted") {
-            alert("Permissão não concedida.");
+            alert("Ative as notificações primeiro.");
             return;
         }
 
         const registro =
             await navigator.serviceWorker.getRegistration();
 
-        if (!registro) {
-            alert("Service Worker não registrado.");
+        if (!registro || !registro.active) {
+            alert("Service Worker não está ativo.");
             return;
         }
 
-        if (!registro.active) {
-            alert("Service Worker registrado, mas inativo.");
+        const trecho = await buscarTrechoAleatorio();
+
+        if (!trecho) {
+            alert("Importe um PDF primeiro.");
             return;
         }
-
-        alert(
-            "Service Worker encontrado.\n" +
-            "Estado: " + registro.active.state + "\n" +
-            "Arquivo: " + registro.active.scriptURL
-        );
 
         await registro.showNotification(
-            "Concurso Estudo",
+            "Concurso Estudo - Página " + trecho.pagina,
             {
-                body: "Está na hora da sua revisão diária!",
-                tag: "revisao-teste"
+                body: trecho.texto,
+
+                tag: "revisao-" + trecho.id,
+
+                data: {
+                    documentoId: trecho.documentoId,
+                    trechoId: trecho.id,
+                    pagina: trecho.pagina
+                }
             }
         );
 
-        alert("Comando de notificação executado!");
-
     } catch (erro) {
+
         alert("Erro: " + erro.message);
+
         console.error(erro);
     }
 });

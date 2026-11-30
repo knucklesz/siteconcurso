@@ -70,7 +70,30 @@
         });
     }
 </script>
+<div id="gerenciadorPDF">
 
+    <h2>Importar PDF</h2>
+
+    <input
+        type="file"
+        id="arquivoPDF"
+        accept="application/pdf"
+    >
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script src="./js/database.js" defer></script>
+
+<script src="./js/pdf-manager.js" defer></script>
+
+<script src="./js/notifications.js" defer></script>
+
+    <button id="importarPDF">
+        Importar PDF
+    </button>
+
+    <p id="statusPDF"></p>
+
+</div>
 
 
     <body>

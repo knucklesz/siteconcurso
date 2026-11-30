@@ -1,3 +1,4 @@
+alert("push-manager.js carregado!");
 
 const VAPID_PUBLIC_KEY = "BAf3SJzl3egkqyIgyuuS2O0FkP4w7z8BIT_GpKKvkVl9gHMirGIHOJ_9qnQ0vUmbYrxnnlN92k8aLjxq8E9hTeQ";
 
@@ -20,6 +21,10 @@ function converterChaveVapid(chave) {
 }
 
 async function inscreverDispositivo() {
+
+    alert("Iniciando inscrição no Web Push...");
+
+    // Restante do código existente
 
     const status = document.getElementById("statusPush");
     const botao = document.getElementById("ativarPush");
@@ -89,5 +94,23 @@ async function inscreverDispositivo() {
     }
 }
 
-document.getElementById("ativarPush")
-    .addEventListener("click", inscreverDispositivo);
+const botaoPush = document.getElementById("ativarPush");
+const mensagemPush = document.getElementById("statusPush");
+
+if (!botaoPush) {
+
+    alert("Botão ativarPush não encontrado!");
+
+} else if (!mensagemPush) {
+
+    alert("Elemento statusPush não encontrado!");
+
+} else {
+
+    botaoPush.addEventListener(
+        "click",
+        inscreverDispositivo
+    );
+
+    alert("Botão Web Push configurado!");
+}

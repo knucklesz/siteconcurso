@@ -17,42 +17,60 @@
 <body>
 
 
+
 <script>
     if ("serviceWorker" in navigator) {
 
-        window.addEventListener("load", async () => {
+        navigator.serviceWorker.register(
+            "/pwabuilder-sw.js",
+            { scope: "/" }
+        ).then(async (registro) => {
 
-            try {
-                const registro =
-                    await navigator.serviceWorker.register(
-                        "/pwabuilder-sw.js",
-                        { scope: "/" }
-                    );
+            alert("Registro solicitado com sucesso!");
 
-                alert(
-                    "Service Worker registrado com sucesso!\n" +
-                    "Escopo: " + registro.scope
+            const worker =
+                registro.installing ||
+                registro.waiting ||
+                registro.active;
+
+            if (worker) {
+
+                alert("Estado inicial: " + worker.state);
+
+                worker.addEventListener(
+                    "statechange",
+                    () => {
+                        alert(
+                            "Novo estado: " + worker.state
+                        );
+                    }
                 );
-
-                console.log(
-                    "Service Worker registrado:", registro
-                );
-
-            } catch (erro) {
-
-                alert(
-                    "Erro ao registrar Service Worker:\n" +
-                    erro.message
-                );
-
-                console.error(erro);
             }
-        });
 
-    } else {
-        alert("Service Worker não suportado.");
+            const ativo = await Promise.race([
+                navigator.serviceWorker.ready,
+
+                new Promise((_, reject) => {
+                    setTimeout(() => {
+                        reject(
+                            new Error(
+                                "Tempo limite de ativação atingido"
+                            )
+                        );
+                    }, 15000);
+                })
+            ]);
+
+            alert("Service Worker ativo e pronto!");
+
+        }).catch((erro) => {
+
+            alert("Erro: " + erro.message);
+
+        });
     }
 </script>
+
 
 
     <body>

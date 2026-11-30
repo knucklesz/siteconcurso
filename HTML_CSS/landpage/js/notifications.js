@@ -8,113 +8,62 @@ const btnTestar = document.getElementById(
 );
 
 btnAtivar.addEventListener("click", async () => {
-    if (!("Notification" in window) ||
-        !("serviceWorker" in navigator)) {
-        alert("Notificações não suportadas.");
-        return;
-    }
-
     try {
-        const permissao = await Notification.requestPermission();
+        const permissao =
+            await Notification.requestPermission();
 
-        if (permissao === "granted") {
-            alert("Notificações ativadas!");
-        } else {
-            alert("Permissão não concedida.");
-        }
+        alert("Permissão: " + permissao);
+
     } catch (erro) {
-        console.error(erro);
+        alert("Erro: " + erro.message);
     }
 });
 
 btnTestar.addEventListener("click", async () => {
-    if (!("Notification" in window) ||
-        !("serviceWorker" in navigator)) {
-        alert("Notificações não suportadas.");
-        return;
-    }
-
-    if (Notification.permission !== "granted") {
-        alert("Ative as notificações primeiro.");
-        return;
-    }
+    alert("Iniciando teste de notificação...");
 
     try {
-        const registro = await navigator.serviceWorker.ready;
+        if (!("serviceWorker" in navigator)) {
+            alert("Service Worker não suportado.");
+            return;
+        }
+
+        if (Notification.permission !== "granted") {
+            alert("Permissão não concedida.");
+            return;
+        }
+
+        const registro =
+            await navigator.serviceWorker.getRegistration();
+
+        if (!registro) {
+            alert("Service Worker não registrado.");
+            return;
+        }
+
+        if (!registro.active) {
+            alert("Service Worker registrado, mas inativo.");
+            return;
+        }
+
+        alert(
+            "Service Worker encontrado.\n" +
+            "Estado: " + registro.active.state + "\n" +
+            "Arquivo: " + registro.active.scriptURL
+        );
 
         await registro.showNotification(
             "Concurso Estudo",
             {
                 body: "Está na hora da sua revisão diária!",
-                icon: "./imgs/android/launchericon-192x192.png",
-                tag: "revisao-teste",
-                data: {
-                    url: "/"
-                }
+                tag: "revisao-teste"
             }
         );
+
+        alert("Comando de notificação executado!");
+
     } catch (erro) {
+        alert("Erro: " + erro.message);
         console.error(erro);
-        alert("Erro ao exibir a notificação.");
     }
 });
-
-document.getElementById("diagnosticarNotificacoes")
-    .addEventListener("click", async () => {
-
-    const saida = document.getElementById("diagnostico");
-
-    let relatorio = [];
-
-    relatorio.push(
-        "HTTPS: " + window.isSecureContext
-    );
-
-    relatorio.push(
-        "Notification API: " + ("Notification" in window)
-    );
-
-    relatorio.push(
-        "Push API: " + ("PushManager" in window)
-    );
-
-    relatorio.push(
-        "Service Worker: " + ("serviceWorker" in navigator)
-    );
-
-    if ("Notification" in window) {
-        relatorio.push(
-            "Permissão: " + Notification.permission
-        );
-    }
-
-    try {
-        const registro =
-            await navigator.serviceWorker.getRegistration();
-
-        if (registro) {
-            relatorio.push("Registro encontrado: SIM");
-
-            relatorio.push(
-                "Service Worker ativo: " + !!registro.active
-            );
-
-            relatorio.push(
-                "Estado: " +
-                (registro.active?.state || "Inativo")
-            );
-
-            relatorio.push(
-                "Escopo: " + registro.scope
-            );
-        } else {
-            relatorio.push("Registro encontrado: NÃO");
-        }
-
-    } catch (erro) {
-        relatorio.push("Erro: " + erro.message);
-    }
-
-    saida.textContent = relatorio.join("\n");
-});
-

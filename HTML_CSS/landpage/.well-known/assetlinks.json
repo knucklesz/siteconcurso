@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.siteconcurso.twa",
+        "sha256_cert_fingerprints": ["BC:9D:67:89:D1:E5:53:06:22:8A:86:42:B4:63:AE:A9:74:62:FE:56:E5:5D:07:31:8A:7C:27:68:D5:5C:DA:49"]
+      }
+    }]

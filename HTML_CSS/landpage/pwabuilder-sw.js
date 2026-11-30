@@ -45,3 +45,43 @@ self.addEventListener('fetch', (event) => {
     })());
   }
 });
+
+// Recebe notificações enviadas pelo servidor
+self.addEventListener("push", (event) => {
+    let dados = {};
+
+    if (event.data) {
+        try {
+            dados = event.data.json();
+        } catch {
+            dados.body = event.data.text();
+        }
+    }
+
+    event.waitUntil(
+        self.registration.showNotification(
+            dados.title || "Concurso Estudo",
+            {
+                body: dados.body || "Hora de estudar!",
+                icon: "/imgs/android/launchericon-192x192.png",
+                tag: "revisao-diaria",
+
+                data: {
+                    url: "/",
+                    documentoId: dados.documentoId,
+                    pagina: dados.pagina,
+                    trechoId: dados.trechoId
+                }
+            }
+        )
+    );
+});
+
+// Abre o aplicativo ao tocar na notificação
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+
+    event.waitUntil(
+        clients.openWindow("/")
+    );
+});

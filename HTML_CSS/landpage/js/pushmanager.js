@@ -1,0 +1,93 @@
+
+const VAPID_PUBLIC_KEY = "BAf3SJzl3egkqyIgyuuS2O0FkP4w7z8BIT_GpKKvkVl9gHMirGIHOJ_9qnQ0vUmbYrxnnlN92k8aLjxq8E9hTeQ";
+
+function converterChaveVapid(chave) {
+
+    const padding = "=".repeat(
+        (4 - chave.length % 4) % 4
+    );
+
+    const base64 = (chave + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const dados = atob(base64);
+
+    return Uint8Array.from(
+        dados,
+        caractere => caractere.charCodeAt(0)
+    );
+}
+
+async function inscreverDispositivo() {
+
+    const status = document.getElementById("statusPush");
+    const botao = document.getElementById("ativarPush");
+
+    botao.disabled = true;
+
+    try {
+
+        status.textContent = "Verificando compatibilidade...";
+
+        if (!("serviceWorker" in navigator) ||
+            !("PushManager" in window) ||
+            !("Notification" in window)) {
+
+            throw new Error("Web Push não suportado.");
+        }
+
+        const permissao =
+            await Notification.requestPermission();
+
+        if (permissao !== "granted") {
+            throw new Error("Permissão não concedida.");
+        }
+
+        status.textContent = "Verificando Service Worker...";
+
+        const registro =
+            await navigator.serviceWorker.getRegistration();
+
+        if (!registro || !registro.active) {
+            throw new Error("Service Worker não está ativo.");
+        }
+
+        status.textContent = "Inscrevendo dispositivo...";
+
+        let inscricao =
+            await registro.pushManager.getSubscription();
+
+        if (!inscricao) {
+
+            inscricao = await registro.pushManager.subscribe({
+                userVisibleOnly: true,
+
+                applicationServerKey:
+                    converterChaveVapid(VAPID_PUBLIC_KEY)
+            });
+        }
+
+        status.textContent =
+            "Dispositivo inscrito com sucesso no Web Push!";
+
+        console.log("Inscrição Web Push concluída.");
+
+        return inscricao;
+
+    } catch (erro) {
+
+        status.textContent = "Erro: " + erro.message;
+
+        console.error(erro);
+
+        return null;
+
+    } finally {
+
+        botao.disabled = false;
+    }
+}
+
+document.getElementById("ativarPush")
+    .addEventListener("click", inscreverDispositivo);

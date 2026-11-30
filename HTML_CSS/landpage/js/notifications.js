@@ -58,3 +58,63 @@ btnTestar.addEventListener("click", async () => {
         alert("Erro ao exibir a notificação.");
     }
 });
+
+document.getElementById("diagnosticarNotificacoes")
+    .addEventListener("click", async () => {
+
+    const saida = document.getElementById("diagnostico");
+
+    let relatorio = [];
+
+    relatorio.push(
+        "HTTPS: " + window.isSecureContext
+    );
+
+    relatorio.push(
+        "Notification API: " + ("Notification" in window)
+    );
+
+    relatorio.push(
+        "Push API: " + ("PushManager" in window)
+    );
+
+    relatorio.push(
+        "Service Worker: " + ("serviceWorker" in navigator)
+    );
+
+    if ("Notification" in window) {
+        relatorio.push(
+            "Permissão: " + Notification.permission
+        );
+    }
+
+    try {
+        const registro =
+            await navigator.serviceWorker.getRegistration();
+
+        if (registro) {
+            relatorio.push("Registro encontrado: SIM");
+
+            relatorio.push(
+                "Service Worker ativo: " + !!registro.active
+            );
+
+            relatorio.push(
+                "Estado: " +
+                (registro.active?.state || "Inativo")
+            );
+
+            relatorio.push(
+                "Escopo: " + registro.scope
+            );
+        } else {
+            relatorio.push("Registro encontrado: NÃO");
+        }
+
+    } catch (erro) {
+        relatorio.push("Erro: " + erro.message);
+    }
+
+    saida.textContent = relatorio.join("\n");
+});
+

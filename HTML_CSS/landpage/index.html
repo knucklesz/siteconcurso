@@ -1,132 +1,67 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <link rel="manifest" href="./manifest.json">
 
     <meta name="theme-color" content="#0ebfbd">
 
-    <title>DocumentsSSS</title>
+    <title>Concurso Estudo</title>
 
-    
 </head>
 
 <body>
 
+    <div id="gerenciadorPDF">
 
+        <h2>Importar PDF</h2>
 
-<script>
-    if ("serviceWorker" in navigator) {
+        <input
+            type="file"
+            id="arquivoPDF"
+            accept="application/pdf"
+        >
 
-        navigator.serviceWorker.register(
-            "/pwabuilder-sw.js",
-            { scope: "/" }
-        ).then(async (registro) => {
-
-            alert("Registro solicitado com sucesso!");
-
-            const worker =
-                registro.installing ||
-                registro.waiting ||
-                registro.active;
-
-            if (worker) {
-
-                alert("Estado inicial: " + worker.state);
-
-                worker.addEventListener(
-                    "statechange",
-                    () => {
-                        alert(
-                            "Novo estado: " + worker.state
-                        );
-                    }
-                );
-            }
-
-            const ativo = await Promise.race([
-                navigator.serviceWorker.ready,
-
-                new Promise((_, reject) => {
-                    setTimeout(() => {
-                        reject(
-                            new Error(
-                                "Tempo limite de ativação atingido"
-                            )
-                        );
-                    }, 15000);
-                })
-            ]);
-
-            alert("Service Worker ativo e pronto!");
-
-        }).catch((erro) => {
-
-            alert("Erro: " + erro.message);
-
-        });
-    }
-</script>
-<div id="gerenciadorPDF">
-
-    <h2>Importar PDF</h2>
-
-    <input
-        type="file"
-        id="arquivoPDF"
-        accept="application/pdf"
-    >
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-<script src="./js/database.js" defer></script>
-
-<script src="./js/pdf-manager.js" defer></script>
-
-<script src="./js/notifications.js" defer></script>
-
-<script src="./js/push-manager.js?v=2" defer></script>
-
-<button id="ativarPush">
-    Ativar notificações automáticas
-</button>
-
-<p id="statusPush"></p>
-
-    <button id="importarPDF">
-        Importar PDF
-    </button>
-
-    <p id="statusPDF"></p>
-
-</div>
-
-
-    <body>
-
-    <div style="
-        position: fixed;
-        top: 10px;
-        left: 10px;
-        z-index: 99999;
-        background: white;
-        padding: 10px;
-    ">
-
-        <button id="ativarNotificacoes">
-            Ativar notificações
+        <button id="importarPDF" type="button">
+            Importar PDF
         </button>
 
-        <button id="testarNotificacao">
-            Testar notificação
-        </button>
+        <p id="statusPDF"></p>
 
     </div>
 
-    <!-- Restante do seu HTML -->
+    <div id="gerenciadorNotificacoes">
 
+        <h2>Notificações</h2>
+
+        <button id="ativarNotificacoes" type="button">
+            Ativar notificações
+        </button>
+
+        <button id="testarNotificacao" type="button">
+            Testar notificação
+        </button>
+
+        <button id="ativarPush" type="button">
+            Ativar notificações automáticas
+        </button>
+
+        <p id="statusPush"></p>
+
+        <button id="diagnosticarNotificacoes" type="button">
+            Diagnosticar notificações
+        </button>
+
+        <pre id="diagnostico"></pre>
+
+    </div>
 
     <embed
         src="./Alisson.pdf"
@@ -135,18 +70,51 @@
         type="application/pdf"
     />
 
-<button id="ativarNotificacoes">
+    <!-- Biblioteca PDF.js -->
 
-</button>
-<button id="testarNotificacoes">
-    Testar Notificação
-</button>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-<button id="diagnosticarNotificacoes">
-    Diagnosticar notificações
-</button>
+    <!-- Scripts do aplicativo -->
 
-<pre id="diagnostico"></pre>
+    <script src="./js/database.js" defer></script>
+
+    <script src="./js/pdf-manager.js" defer></script>
+
+    <script src="./js/notifications.js" defer></script>
+
+    <script src="./js/push-manager.js?v=3" defer></script>
+
+    <!-- Registro do Service Worker -->
+
+    <script>
+
+        if ("serviceWorker" in navigator) {
+
+            navigator.serviceWorker.register(
+                "/pwabuilder-sw.js",
+                { scope: "/" }
+            ).then(registro => {
+
+                console.log(
+                    "Service Worker registrado:",
+                    registro.scope
+                );
+
+            }).catch(erro => {
+
+                console.error(
+                    "Erro no Service Worker:",
+                    erro
+                );
+
+                alert("Erro: " + erro.message);
+
+            });
+
+        }
+
+    </script>
 
 </body>
+
 </html>

@@ -13,15 +13,37 @@
             return;
         }
 
-        const artigoId =
-            parametros.get("artigoId") ||
-            parametros.get("artigo");
+       let artigoId =
+    parametros.get("artigoId") ||
+    parametros.get("artigo");
 
-        // Abertura normal do aplicativo.
+// Recupera o último artigo acessado.
 
-        if (!artigoId) {
-            return;
-        }
+if (!artigoId && !parametros.has("pagina")) {
+
+    try {
+
+        artigoId = localStorage.getItem(
+            "ultimoArtigoAcessado"
+        );
+
+    } catch (erro) {
+
+        console.warn(
+            "Não foi possível recuperar o último artigo:",
+            erro
+        );
+
+    }
+
+}
+
+// Se nenhum artigo foi acessado,
+// mantém o visualizador original.
+
+if (!artigoId) {
+    return;
+}
 
         try {
 
@@ -50,6 +72,24 @@
 
                 return;
             }
+
+            // Memoriza o último artigo acessado.
+
+try {
+
+    localStorage.setItem(
+        "ultimoArtigoAcessado",
+        artigo.id
+    );
+
+} catch (erro) {
+
+    console.warn(
+        "Não foi possível memorizar o artigo:",
+        erro
+    );
+
+}
 
             // Cria a interface de leitura individual.
 
@@ -167,6 +207,16 @@
                     artigo.pagina
                 );
 
+                destino.searchParams.set(
+    "artigo",
+    artigo.id
+);
+
+destino.searchParams.set(
+    "artigoId",
+    artigo.id
+);
+
                 window.location.assign(destino.href);
 
             });
@@ -174,12 +224,12 @@
             // Retorna à abertura normal do aplicativo.
 
             document.getElementById(
-                "voltarMaterial"
-            ).addEventListener("click", () => {
+    "voltarMaterial"
+).addEventListener("click", () => {
 
-                window.location.assign("/");
+    window.location.assign("/?modo=pdf");
 
-            });
+});
 
             // Oculta a interface original sem removê-la.
 

@@ -98,10 +98,21 @@ export const handler = async (event) => {
 
     } catch (erro) {
 
-        console.error(
-            "Falha ao armazenar inscrição:",
-            erro.code || erro.name
-        );
+       console.error(
+    "Falha ao armazenar inscrição:",
+    JSON.stringify({
+        nome: erro?.name,
+        mensagem: erro?.message,
+        codigo: erro?.code,
+        status: erro?.status,
+        supabaseUrlConfigurada: Boolean(
+            process.env.SUPABASE_URL
+        ),
+        supabaseKeyConfigurada: Boolean(
+            process.env.SUPABASE_SECRET_KEY
+        )
+    })
+);
 
         return {
             statusCode: 500,

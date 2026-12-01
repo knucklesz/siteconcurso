@@ -1,0 +1,925 @@
+
+/* ========================================
+   CONFIGURAÇÕES GERAIS
+======================================== */
+
+:root {
+
+    --cor-primaria: #102b3c;
+    --cor-secundaria: #087f8c;
+    --cor-destaque: #5eead4;
+
+    --cor-fundo: #f1f5f9;
+    --cor-superficie: #ffffff;
+
+    --cor-texto: #1e293b;
+    --cor-texto-secundario: #64748b;
+    --cor-borda: #dbe3eb;
+
+}
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+html {
+
+    scroll-behavior: smooth;
+
+    scroll-padding-top: 90px;
+
+    scroll-padding-bottom: 100px;
+
+}
+
+body {
+
+    margin: 0;
+
+    background-color: var(--cor-fundo);
+
+    color: var(--cor-texto);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+button,
+input {
+
+    font: inherit;
+
+}
+
+button {
+
+    cursor: pointer;
+
+}
+
+button,
+input {
+
+    touch-action: manipulation;
+
+}
+
+button:focus-visible,
+input:focus-visible {
+
+    outline: 3px solid var(--cor-secundaria);
+
+    outline-offset: 3px;
+
+}
+
+[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* ========================================
+   CABEÇALHO
+======================================== */
+
+.cabecalho {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 100;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 16px 24px;
+
+    padding-top: calc(16px + env(safe-area-inset-top));
+
+    background-color: var(--cor-primaria);
+
+    color: white;
+
+    box-shadow: 0 3px 15px #102b3c20;
+
+}
+
+.identidade {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+.iconeMarca {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 44px;
+
+    height: 44px;
+
+    border-radius: 12px;
+
+    background-color: #ffffff12;
+
+    color: var(--cor-destaque);
+
+}
+
+.iconeMarca svg {
+
+    width: 25px;
+
+    height: 25px;
+
+}
+
+.cabecalho h1 {
+
+    margin: 0 0 4px;
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+    letter-spacing: -0.5px;
+
+}
+
+.subtitulo {
+
+    color: #b2c8d5;
+
+    font-size: 12px;
+
+}
+
+
+/* ========================================
+   BOTÃO DE NOTIFICAÇÕES
+======================================== */
+
+.botaoSino {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 44px;
+
+    height: 44px;
+
+    border: 1px solid #ffffff25;
+
+    border-radius: 12px;
+
+    background-color: #ffffff10;
+
+    color: white;
+
+    transition: background-color 0.2s;
+
+}
+
+.botaoSino:hover {
+
+    background-color: #ffffff25;
+
+}
+
+.botaoSino svg {
+
+    width: 23px;
+
+    height: 23px;
+
+}
+
+
+/* ========================================
+   PAINEL DE NOTIFICAÇÕES
+======================================== */
+
+#painelNotificacoes {
+
+    width: calc(100% - 32px);
+
+    max-width: 420px;
+
+    max-height: 85dvh;
+
+    overflow: auto;
+
+    padding: 24px;
+
+    border: none;
+
+    border-radius: 20px;
+
+    background-color: white;
+
+    color: var(--cor-texto);
+
+    box-shadow: 0 15px 60px #00000030;
+
+}
+
+#painelNotificacoes::backdrop {
+
+    background-color: #102b3c80;
+
+    backdrop-filter: blur(4px);
+
+}
+
+.cabecalhoPainel {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 16px;
+
+}
+
+.cabecalhoPainel h2 {
+
+    margin: 0;
+
+    font-size: 21px;
+
+}
+
+.botaoFechar {
+
+    width: 40px;
+
+    height: 40px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background-color: var(--cor-fundo);
+
+    color: var(--cor-texto);
+
+    font-size: 26px;
+
+}
+
+.descricaoPainel {
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: var(--cor-texto-secundario);
+
+    margin: 16px 0 24px;
+
+}
+
+#gerenciadorNotificacoes {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+}
+
+.botaoConfiguracao {
+
+    width: 100%;
+
+    min-height: 48px;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background-color: var(--cor-secundaria);
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+.botaoConfiguracao:hover {
+
+    background-color: #076b75;
+
+}
+
+#statusPush {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+    color: var(--cor-texto-secundario);
+
+}
+
+
+/* ========================================
+   VISUALIZADOR PRINCIPAL
+======================================== */
+
+#visualizadorPDF {
+
+    width: 100%;
+
+    max-width: 1100px;
+
+    margin: 0 auto;
+
+    padding: 24px;
+
+    padding-bottom: calc(
+        110px + env(safe-area-inset-bottom)
+    );
+
+}
+
+.informacoesMaterial {
+
+    padding: 6px 2px 18px;
+
+}
+
+.rotuloMaterial {
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    color: var(--cor-secundaria);
+
+}
+
+.informacoesMaterial h2 {
+
+    margin: 8px 0;
+
+    font-size: 30px;
+
+    letter-spacing: -1px;
+
+    color: var(--cor-primaria);
+
+}
+
+.descricaoMaterial {
+
+    margin: 0 0 20px;
+
+    font-size: 14px;
+
+    color: var(--cor-texto-secundario);
+
+}
+
+
+/* ========================================
+   POSIÇÃO NO DOCUMENTO
+======================================== */
+
+.trilhaProgresso {
+
+    width: 100%;
+
+    height: 5px;
+
+    overflow: hidden;
+
+    background-color: #dce5ec;
+
+    border-radius: 10px;
+
+}
+
+#progressoLeitura {
+
+    width: 0%;
+
+    height: 100%;
+
+    border-radius: 10px;
+
+    background-color: var(--cor-secundaria);
+
+    transition: width 0.3s ease;
+
+}
+
+.informacaoProgresso {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-top: 8px;
+
+    font-size: 11px;
+
+    color: var(--cor-texto-secundario);
+
+}
+
+#porcentagemLeitura {
+
+    color: var(--cor-secundaria);
+
+    font-weight: 700;
+
+}
+
+#statusPDFOficial {
+
+    font-size: 12px;
+
+    color: var(--cor-texto-secundario);
+
+}
+
+#statusPDFOficial:empty {
+
+    display: none;
+
+}
+
+
+/* ========================================
+   IDENTIFICAÇÃO DO ARTIGO
+======================================== */
+
+#statusVisualizador {
+
+    padding: 12px 16px;
+
+    margin: 0 0 16px;
+
+    border: 1px solid #cce7e6;
+
+    border-left: 4px solid var(--cor-secundaria);
+
+    border-radius: 10px;
+
+    background-color: #e8f5f4;
+
+    color: #076b75;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+#statusVisualizador:empty {
+
+    display: none;
+
+}
+
+
+/* ========================================
+   ÁREA DO PDF
+======================================== */
+
+#containerPDF {
+
+    width: 100%;
+
+    overflow: auto;
+
+    padding: 15px;
+
+    background-color: #e2e8f0;
+
+    border: 1px solid var(--cor-borda);
+
+    border-radius: 12px;
+
+}
+
+#paginaPDF {
+
+    position: relative;
+
+    width: max-content;
+
+    margin: 0 auto;
+
+    background-color: white;
+
+    box-shadow: 0 4px 16px #102b3c15;
+
+}
+
+#pdfCanvas {
+
+    display: block;
+
+    margin: 0;
+
+    background-color: white;
+
+}
+
+
+/* ========================================
+   DESTAQUE AMARELO
+======================================== */
+
+#camadaDestaque {
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    overflow: hidden;
+
+}
+
+.destaque-artigo {
+
+    position: absolute;
+
+    background-color: rgba(255, 225, 0, 0.40);
+
+    border-radius: 2px;
+
+    pointer-events: none;
+
+    scroll-margin: 100px;
+
+}
+
+
+/* ========================================
+   BARRA INFERIOR FIXA
+======================================== */
+
+.barraInferior {
+
+    position: fixed;
+
+    bottom: 0;
+
+    left: 0;
+
+    right: 0;
+
+    z-index: 90;
+
+    padding: 12px 16px;
+
+    padding-bottom: calc(
+        12px + env(safe-area-inset-bottom)
+    );
+
+    background-color: #fffffff5;
+
+    backdrop-filter: blur(12px);
+
+    border-top: 1px solid var(--cor-borda);
+
+    box-shadow: 0 -4px 25px #102b3c0a;
+
+}
+
+.controles {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 20px;
+
+    max-width: 600px;
+
+    margin: 0 auto;
+
+}
+
+#barraPDF,
+#controleZoom {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+}
+
+#barraPDF button,
+#controleZoom button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 44px;
+
+    height: 44px;
+
+    padding: 0;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background-color: #e8f5f4;
+
+    color: var(--cor-secundaria);
+
+    transition: background-color 0.2s;
+
+}
+
+#barraPDF button:hover,
+#controleZoom button:hover {
+
+    background-color: #cce7e6;
+
+}
+
+#barraPDF button:disabled,
+#controleZoom button:disabled {
+
+    opacity: 0.35;
+
+    cursor: default;
+
+}
+
+#barraPDF svg,
+#controleZoom svg {
+
+    width: 21px;
+
+    height: 21px;
+
+    fill: none;
+
+    stroke: currentColor;
+
+    stroke-width: 2;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+}
+
+.indicadorPagina {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+#numeroPagina {
+
+    width: 48px;
+
+    height: 40px;
+
+    padding: 5px;
+
+    text-align: center;
+
+    border: 1px solid var(--cor-borda);
+
+    border-radius: 8px;
+
+    background-color: white;
+
+    color: var(--cor-texto);
+
+    appearance: textfield;
+
+    -moz-appearance: textfield;
+
+}
+
+#numeroPagina::-webkit-inner-spin-button,
+#numeroPagina::-webkit-outer-spin-button {
+
+    -webkit-appearance: none;
+
+    margin: 0;
+
+}
+
+.separadorPagina {
+
+    color: #94a3b8;
+
+}
+
+#totalPaginas {
+
+    color: var(--cor-texto-secundario);
+
+}
+
+#nivelZoom {
+
+    min-width: 44px;
+
+    text-align: center;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.divisorControles {
+
+    width: 1px;
+
+    height: 32px;
+
+    background-color: var(--cor-borda);
+
+}
+
+
+/* ========================================
+   ADAPTAÇÃO PARA CELULARES
+======================================== */
+
+@media (max-width: 600px) {
+
+    .cabecalho {
+
+        padding-left: 16px;
+
+        padding-right: 16px;
+
+    }
+
+    .cabecalho h1 {
+
+        font-size: 18px;
+
+    }
+
+    .subtitulo {
+
+        font-size: 11px;
+
+    }
+
+    #visualizadorPDF {
+
+        padding: 16px 10px;
+
+        padding-bottom: calc(
+            110px + env(safe-area-inset-bottom)
+        );
+
+    }
+
+    .informacoesMaterial {
+
+        padding: 4px 6px 16px;
+
+    }
+
+    .informacoesMaterial h2 {
+
+        font-size: 26px;
+
+    }
+
+    .controles {
+
+        gap: 10px;
+
+    }
+
+    #barraPDF,
+    #controleZoom {
+
+        gap: 5px;
+
+    }
+
+    .barraInferior {
+
+        padding-left: 8px;
+
+        padding-right: 8px;
+
+    }
+
+    #numeroPagina {
+
+        width: 42px;
+
+        font-size: 16px;
+
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .controles {
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+    }
+
+    .divisorControles {
+
+        display: none;
+
+    }
+
+    #visualizadorPDF {
+
+        padding-bottom: calc(
+            155px + env(safe-area-inset-bottom)
+        );
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+
+        scroll-behavior: auto;
+
+    }
+
+    * {
+
+        transition: none !important;
+
+    }
+
+}

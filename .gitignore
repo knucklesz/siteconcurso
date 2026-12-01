@@ -1,5 +1,22 @@
-# Local Netlify folder
+# Netlify
+.netlify/
+
+# Node.js
 node_modules/
+
+# Variáveis de ambiente
 .env
 .env.*
-.netlify/
+!.env.example
+
+# Ambiente virtual Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Arquivos de log
+*.log
+
+# Arquivo compactado do ambiente local
+.netlify.rar

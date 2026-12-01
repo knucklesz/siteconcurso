@@ -4,3 +4,11 @@
   publish = "HTML_CSS/landpage"
   command = ""
   functions = "netlify/functions"
+
+  [dev]
+  framework = "#static"
+  port = 8000
+  publish = "HTML_CSS/landpage"
+  
+  [functions."scheduled-notification"]
+  schedule = "0 0-1,8-23 * * *"

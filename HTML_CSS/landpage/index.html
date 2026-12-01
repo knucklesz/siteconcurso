@@ -9,9 +9,11 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#102b3c">
 
-    <meta name="theme-color" content="#0ebfbd">
+    <link rel="stylesheet" href="./css/pdf-viewer.css?v=3">
+
+    <link rel="manifest" href="./manifest.json">
 
     <title>Concurso Estudo</title>
 
@@ -19,15 +21,72 @@
 
 <body>
 
-    <div id="gerenciadorPDF">
+    <!-- Cabeçalho do aplicativo -->
 
-        <h2>Importar PDF</h2>
+    <header class="cabecalho">
 
-        <input
-            type="file"
-            id="arquivoPDF"
-            accept="application/pdf"
-        >
+        <div class="identidade">
+
+            <div class="iconeMarca">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7">
+
+                    <path d="M12 7v14M3 3h4a5 5 0 0 1 5 4
+                             5 5 0 0 1 5-4h4v16h-4a5 5 0 0 0-5 2
+                             5 5 0 0 0-5-2H3z"/>
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <h1>Concurso Estudo</h1>
+
+                <span class="subtitulo">
+                    Sua rotina de preparação
+                </span>
+
+            </div>
+
+        </div>
+
+        <button id="abrirNotificacoes"
+                class="botaoSino"
+                type="button"
+                aria-label="Configurações de notificações"
+                aria-haspopup="dialog">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M18 8a6 6 0 0 0-12 0
+                         c0 7-3 7-3 9h18
+                         c0-2-3-2-3-9"/>
+
+                <path d="M10 21h4"/>
+
+            </svg>
+
+        </button>
+
+    </header>
+
+
+    <!-- Importação de PDF oculta -->
+
+    <div id="gerenciadorPDF" hidden>
+
+        <input type="file"
+               id="arquivoPDF"
+               accept="application/pdf">
 
         <button id="importarPDF" type="button">
             Importar PDF
@@ -37,52 +96,277 @@
 
     </div>
 
-    <div id="gerenciadorNotificacoes">
 
-        <h2>Notificações</h2>
+    <!-- Configurações de notificações -->
 
-        <button id="ativarNotificacoes" type="button">
-            Ativar notificações
-        </button>
+    <dialog id="painelNotificacoes">
 
-        <button id="testarNotificacao" type="button">
-            Testar notificação
-        </button>
+        <div class="cabecalhoPainel">
 
-        <button id="ativarPush" type="button">
-            Ativar notificações automáticas
-        </button>
+            <h2>Notificações</h2>
 
-        <p id="statusPush"></p>
+            <button id="fecharNotificacoes"
+                    class="botaoFechar"
+                    type="button"
+                    aria-label="Fechar">
+                &times;
+            </button>
 
-        <button id="diagnosticarNotificacoes" type="button">
-            Diagnosticar notificações
-        </button>
+        </div>
 
-        <pre id="diagnostico"></pre>
+        <p class="descricaoPainel">
 
-    </div>
+            Receba recomendações de artigos
+            para revisar seu material de estudo.
 
-    <embed
-        src="./Alisson.pdf"
-        width="100%"
-        height="900px"
-        type="application/pdf"
-    />
+        </p>
+
+        <div id="gerenciadorNotificacoes">
+
+            <button id="ativarNotificacoes"
+                    class="botaoConfiguracao"
+                    type="button">
+
+                Permitir notificações
+
+            </button>
+
+            <button id="ativarPush"
+                    class="botaoConfiguracao"
+                    type="button">
+
+                Ativar lembretes automáticos
+
+            </button>
+
+            <p id="statusPush" role="status"></p>
+
+            <!-- Ferramentas técnicas ocultas -->
+
+            <div hidden>
+
+                <button id="testarNotificacao"
+                        type="button">
+
+                    Testar notificação
+
+                </button>
+
+                <button id="diagnosticarNotificacoes"
+                        type="button">
+
+                    Diagnosticar notificações
+
+                </button>
+
+                <pre id="diagnostico"></pre>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- Visualizador principal -->
+
+    <main id="visualizadorPDF">
+
+        <section class="informacoesMaterial">
+
+            <span class="rotuloMaterial">
+                MATERIAL DE ESTUDO
+            </span>
+
+            <h2>Legislação</h2>
+
+            <p class="descricaoMaterial">
+                Consulte e revise seus artigos.
+            </p>
+
+            <div class="trilhaProgresso">
+
+                <div id="progressoLeitura"></div>
+
+            </div>
+
+            <div class="informacaoProgresso">
+
+                <span>Posição no documento</span>
+
+                <span id="porcentagemLeitura">0%</span>
+
+            </div>
+
+            <p id="statusPDFOficial"
+               role="status"></p>
+
+        </section>
+
+
+        <!-- Identificação do artigo selecionado -->
+
+        <p id="statusVisualizador"
+           role="status"></p>
+
+
+        <!-- Área de leitura -->
+
+        <div id="containerPDF">
+
+            <div id="paginaPDF">
+
+                <canvas id="pdfCanvas"></canvas>
+
+                <div id="camadaDestaque"
+                     aria-hidden="true">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Barra inferior de navegação -->
+
+        <footer class="barraInferior">
+
+            <div class="controles">
+
+                <!-- Navegação entre páginas -->
+
+                <div id="barraPDF">
+
+                    <button id="paginaAnterior"
+                            type="button"
+                            aria-label="Página anterior"
+                            title="Página anterior">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="m15 18-6-6 6-6"/>
+
+                        </svg>
+
+                    </button>
+
+                    <div class="indicadorPagina">
+
+                        <input id="numeroPagina"
+                               type="number"
+                               min="1"
+                               value="1"
+                               aria-label="Número da página">
+
+                        <span class="separadorPagina">/</span>
+
+                        <span id="totalPaginas">0</span>
+
+                    </div>
+
+                    <button id="proximaPagina"
+                            type="button"
+                            aria-label="Próxima página"
+                            title="Próxima página">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="m9 18 6-6-6-6"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+
+                <div class="divisorControles"></div>
+
+
+                <!-- Controle de zoom -->
+
+                <div id="controleZoom">
+
+                    <button id="diminuirZoom"
+                            type="button"
+                            aria-label="Diminuir zoom"
+                            title="Diminuir zoom">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="M5 12h14"/>
+
+                        </svg>
+
+                    </button>
+
+                    <span id="nivelZoom">100%</span>
+
+                    <button id="aumentarZoom"
+                            type="button"
+                            aria-label="Aumentar zoom"
+                            title="Aumentar zoom">
+
+                        <svg viewBox="0 0 24 24">
+
+                            <path d="M5 12h14M12 5v14"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </footer>
+
+    </main>
+
 
     <!-- Biblioteca PDF.js -->
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
+
     <!-- Scripts do aplicativo -->
 
-    <script src="./js/database.js" defer></script>
+    <script src="./js/database.js?v=4"></script>
 
     <script src="./js/pdf-manager.js" defer></script>
 
+    <script src="./js/pdf-auto-import.js" defer></script>
+
     <script src="./js/notifications.js" defer></script>
 
-    <script src="./js/push-manager.js?v=3" defer></script>
+    <script src="./js/push-manager.js?v=4" defer></script>
+
+    <script type="module" src="./js/pdf-viewer.js?v=3"></script>
+
+
+    <!-- Controle do painel de notificações -->
+
+    <script>
+
+        const painelNotificacoes =
+            document.getElementById("painelNotificacoes");
+
+        document.getElementById("abrirNotificacoes")
+            .addEventListener("click", () => {
+
+                painelNotificacoes.showModal();
+
+            });
+
+        document.getElementById("fecharNotificacoes")
+            .addEventListener("click", () => {
+
+                painelNotificacoes.close();
+
+            });
+
+    </script>
+
 
     <!-- Registro do Service Worker -->
 

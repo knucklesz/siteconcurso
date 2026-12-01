@@ -2,7 +2,11 @@
 const NOME_BANCO = "LeituraDiaria";
 const VERSAO_BANCO = 1;
 
+
+// Abrir banco de dados
+
 function abrirBanco() {
+
     return new Promise((resolve, reject) => {
 
         const requisicao = indexedDB.open(
@@ -11,15 +15,18 @@ function abrirBanco() {
         );
 
         requisicao.onupgradeneeded = () => {
+
             const banco = requisicao.result;
 
             if (!banco.objectStoreNames.contains("documentos")) {
+
                 banco.createObjectStore("documentos", {
                     keyPath: "id"
                 });
             }
 
             if (!banco.objectStoreNames.contains("trechos")) {
+
                 const store = banco.createObjectStore("trechos", {
                     keyPath: "id",
                     autoIncrement: true
@@ -41,6 +48,9 @@ function abrirBanco() {
     });
 }
 
+
+// Salvar PDFs importados manualmente
+
 async function salvarPDF(documento, trechos) {
 
     const banco = await abrirBanco();
@@ -57,22 +67,62 @@ async function salvarPDF(documento, trechos) {
         const store = transacao.objectStore("trechos");
 
         for (const trecho of trechos) {
+
             store.add(trecho);
         }
 
         transacao.oncomplete = () => {
+
             banco.close();
             resolve();
         };
 
         transacao.onabort = () => {
+
             banco.close();
             reject(transacao.error);
         };
     });
 }
 
-async function buscarTrechoAleatorio() {
+
+// Buscar documento pelo identificador
+
+async function buscarDocumentoPorId(id) {
+
+    const banco = await abrirBanco();
+
+    return new Promise((resolve, reject) => {
+
+        const transacao = banco.transaction(
+            ["documentos"],
+            "readonly"
+        );
+
+        const requisicao = transacao
+            .objectStore("documentos")
+            .get(id);
+
+        requisicao.onsuccess = () => {
+
+            resolve(requisicao.result || null);
+        };
+
+        requisicao.onerror = () => {
+
+            reject(requisicao.error);
+        };
+
+        transacao.oncomplete = () => banco.close();
+
+        transacao.onabort = () => banco.close();
+    });
+}
+
+
+// Marcar artigo como enviado
+
+async function marcarArtigoEnviado(id) {
 
     const banco = await abrirBanco();
 
@@ -80,34 +130,459 @@ async function buscarTrechoAleatorio() {
 
         const transacao = banco.transaction(
             ["trechos"],
-            "readonly"
+            "readwrite"
         );
 
-        const requisicao = transacao
-            .objectStore("trechos")
-            .getAll();
+        const store = transacao.objectStore("trechos");
+
+        const requisicao = store.get(id);
 
         requisicao.onsuccess = () => {
 
-            const trechos = requisicao.result;
+            const trecho = requisicao.result;
 
-            if (trechos.length === 0) {
-                resolve(null);
+            if (!trecho) {
+
+                transacao.abort();
                 return;
             }
 
-            const indice = Math.floor(
-                Math.random() * trechos.length
+            trecho.status = "enviado";
+
+            trecho.dataEnvio =
+                new Date().toISOString();
+
+            store.put(trecho);
+        };
+
+        transacao.oncomplete = () => {
+
+            banco.close();
+            resolve();
+        };
+
+        transacao.onabort = () => {
+
+            banco.close();
+
+            reject(
+                transacao.error ||
+                new Error("Não foi possível atualizar o artigo.")
+            );
+        };
+    });
+}
+
+
+// Atualizar os artigos do PDF oficial
+
+async function atualizarArtigosOficiais(documento, artigos) {
+
+    const banco = await abrirBanco();
+
+    return new Promise((resolve, reject) => {
+
+        const tx = banco.transaction(
+            ["documentos", "trechos"],
+            "readwrite"
+        );
+
+        const docs = tx.objectStore("documentos");
+
+        const store = tx.objectStore("trechos");
+
+        let quantidade = artigos.length;
+
+        tx.oncomplete = () => {
+
+            banco.close();
+            resolve(quantidade);
+        };
+
+        tx.onabort = () => {
+
+            banco.close();
+
+            reject(
+                tx.error ||
+                new Error("Importação cancelada")
+            );
+        };
+
+        const consulta = docs.get(documento.id);
+
+        consulta.onsuccess = () => {
+
+            const antigo = consulta.result;
+
+            // Evita importar novamente o mesmo catálogo
+
+            if (
+                antigo?.versaoCatalogo ===
+                documento.versaoCatalogo
+            ) {
+
+                quantidade = antigo.quantidadeTrechos;
+                return;
+            }
+
+            // Remove somente os trechos antigos do PDF oficial
+
+            const cursor = store
+                .index("documentoId")
+                .openCursor(
+                    IDBKeyRange.only(documento.id)
+                );
+
+            cursor.onsuccess = () => {
+
+                const item = cursor.result;
+
+                if (item) {
+
+                    item.delete();
+                    item.continue();
+
+                    return;
+                }
+
+                // Armazena os novos artigos
+
+                for (const artigo of artigos) {
+
+                    store.add(artigo);
+                }
+
+                docs.put(documento);
+            };
+        };
+    });
+}
+
+
+// Buscar o próximo artigo pendente
+
+async function buscarProximoArtigoOficial() {
+
+    const banco = await abrirBanco();
+
+    return new Promise((resolve, reject) => {
+
+        const tx = banco.transaction(
+            "trechos",
+            "readonly"
+        );
+
+        const req = tx
+            .objectStore("trechos")
+            .index("documentoId")
+            .getAll("alisson");
+
+        req.onsuccess = () => {
+
+            const artigos = req.result
+
+                .filter(trecho =>
+
+                    trecho.status === "pendente" &&
+
+                    Number.isInteger(trecho.ordem) &&
+
+                    /^Art\.\s*\d+/i.test(trecho.texto)
+
+                )
+
+                .sort((a, b) => a.ordem - b.ordem);
+
+            resolve(artigos[0] || null);
+        };
+
+        req.onerror = () => {
+
+            reject(req.error);
+        };
+
+        tx.oncomplete = () => banco.close();
+
+        tx.onabort = () => banco.close();
+    });
+}
+
+
+// Registrar o recebimento de um artigo via Web Push
+
+async function registrarArtigoRecebido(dados) {
+
+    if (!dados?.artigoId || !dados?.documentoId) {
+        return false;
+    }
+
+    const banco = await abrirBanco();
+
+    return new Promise((resolve, reject) => {
+
+        const tx = banco.transaction(
+            "trechos",
+            "readwrite"
+        );
+
+        const store = tx.objectStore("trechos");
+
+        let encontrado = false;
+
+        const req = store
+            .index("documentoId")
+            .openCursor(
+                IDBKeyRange.only(dados.documentoId)
             );
 
-            resolve(trechos[indice]);
+        req.onsuccess = () => {
+
+            const cursor = req.result;
+
+            if (!cursor) return;
+
+            const trecho = cursor.value;
+
+            if (trecho.artigoId === dados.artigoId) {
+
+                trecho.status = "enviado";
+
+                trecho.recebidoPush = true;
+
+                trecho.dataRecebimento ??=
+                    new Date().toISOString();
+
+                cursor.update(trecho);
+
+                encontrado = true;
+
+                return;
+
+            }
+
+            cursor.continue();
+
         };
 
-        requisicao.onerror = () => {
-            reject(requisicao.error);
+        tx.oncomplete = () => {
+
+            banco.close();
+
+            resolve(encontrado);
+
         };
 
-        transacao.oncomplete = () => banco.close();
-        transacao.onabort = () => banco.close();
+        tx.onabort = () => {
+
+            banco.close();
+
+            reject(tx.error);
+
+        };
+
     });
+
+}
+
+
+// Registrar a abertura da notificação
+
+async function registrarArtigoAberto(dados) {
+
+    if (!dados?.artigoId || !dados?.documentoId) {
+        return false;
+    }
+
+    const banco = await abrirBanco();
+
+    return new Promise((resolve, reject) => {
+
+        const tx = banco.transaction(
+            "trechos",
+            "readwrite"
+        );
+
+        let encontrado = false;
+
+        const req = tx
+            .objectStore("trechos")
+            .index("documentoId")
+            .openCursor(
+                IDBKeyRange.only(dados.documentoId)
+            );
+
+        req.onsuccess = () => {
+
+            const cursor = req.result;
+
+            if (!cursor) return;
+
+            const trecho = cursor.value;
+
+            if (trecho.artigoId === dados.artigoId) {
+
+                trecho.dataAbertura =
+                    new Date().toISOString();
+
+                cursor.update(trecho);
+
+                encontrado = true;
+
+                return;
+
+            }
+
+            cursor.continue();
+
+        };
+
+        tx.oncomplete = () => {
+
+            banco.close();
+
+            resolve(encontrado);
+
+        };
+
+        tx.onabort = () => {
+
+            banco.close();
+
+            reject(tx.error);
+
+        };
+
+    });
+
+}
+
+
+// Sincronizar o progresso remoto com o IndexedDB
+// Versão otimizada
+
+async function sincronizarProgressoOficial(progresso) {
+
+    const proximaOrdem = progresso.proximo_artigo;
+
+    if (
+        !Number.isInteger(proximaOrdem) ||
+        proximaOrdem < 1
+    ) {
+
+        throw new Error(
+            "Progresso remoto inválido."
+        );
+
+    }
+
+    const banco = await abrirBanco();
+
+    return new Promise((resolve, reject) => {
+
+        const tx = banco.transaction(
+            "trechos",
+            "readwrite"
+        );
+
+        let atualizados = 0;
+
+        const req = tx
+            .objectStore("trechos")
+            .index("documentoId")
+            .openCursor(
+                IDBKeyRange.only("alisson")
+            );
+
+        req.onsuccess = () => {
+
+            const cursor = req.result;
+
+            if (!cursor) return;
+
+            const trecho = cursor.value;
+
+            if (
+                Number.isInteger(trecho.ordem) &&
+                trecho.ordem < proximaOrdem
+            ) {
+
+                let alterado = false;
+
+                // Atualiza somente quando necessário
+
+                if (trecho.status !== "enviado") {
+
+                    trecho.status = "enviado";
+
+                    alterado = true;
+
+                }
+
+                if (trecho.enviadoServidor !== true) {
+
+                    trecho.enviadoServidor = true;
+
+                    alterado = true;
+
+                }
+
+                // Atualiza a data do último envio
+
+                if (
+                    trecho.ordem ===
+                    progresso.ultimo_artigo_enviado
+                ) {
+
+                    const dataEnvio =
+                        progresso.ultimo_envio ||
+                        trecho.dataEnvio ||
+                        null;
+
+                    if (
+                        trecho.dataEnvio !== dataEnvio
+                    ) {
+
+                        trecho.dataEnvio = dataEnvio;
+
+                        alterado = true;
+
+                    }
+
+                }
+
+                // Grava apenas registros modificados
+
+                if (alterado) {
+
+                    cursor.update(trecho);
+
+                    atualizados++;
+
+                }
+
+            }
+
+            cursor.continue();
+
+        };
+
+        tx.oncomplete = () => {
+
+            banco.close();
+
+            resolve(atualizados);
+
+        };
+
+        tx.onabort = () => {
+
+            banco.close();
+
+            reject(tx.error);
+
+        };
+
+    });
+
 }

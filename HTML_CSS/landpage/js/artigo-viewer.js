@@ -1,49 +1,30 @@
 
 (() => {
 
-    async function abrirLeituraIndividual() {
-
-        const parametros = new URLSearchParams(
-            window.location.search
-        );
-
-        // Mantém o visualizador original quando solicitado.
-
-        if (parametros.get("modo") === "pdf") {
-            return;
-        }
-
-       let artigoId =
-    parametros.get("artigoId") ||
-    parametros.get("artigo");
-
-// Recupera o último artigo acessado.
-
-if (!artigoId && !parametros.has("pagina")) {
-
-    try {
-
-        artigoId = localStorage.getItem(
-            "ultimoArtigoAcessado"
-        );
-
-    } catch (erro) {
-
-        console.warn(
-            "Não foi possível recuperar o último artigo:",
-            erro
-        );
-
+    let fila = Promise.resolve();
+    function solicitarLeitura(clique) {
+        fila = fila.catch(console.warn).then(() => abrirLeituraIndividual(clique));
     }
 
-}
-
-// Se nenhum artigo foi acessado,
-// mantém o visualizador original.
-
-if (!artigoId) {
-    return;
-}
+    async function abrirLeituraIndividual(clique) {
+        const parametros = new URLSearchParams(window.location.search);
+        let pendente = clique || null;
+        if (!pendente && typeof operarCliquePendente === "function") {
+            try { pendente = await operarCliquePendente("ler"); }
+            catch (erro) { console.warn(erro); }
+        }
+        // Cliques antigos não devem substituir uma leitura atual.
+        if (pendente && Date.now() - pendente.data > 300000) {
+            try { await operarCliquePendente("confirmar", pendente.token); } catch (erro) { console.warn(erro); }
+            pendente = null;
+        }
+        if (!pendente && parametros.get("modo") === "pdf") return;
+        let artigoId = pendente?.artigoId || parametros.get("artigoId") || parametros.get("artigo");
+        if (!artigoId && !parametros.has("pagina")) {
+            try { artigoId = localStorage.getItem("ultimoArtigoAcessado"); } catch (erro) { console.warn(erro); }
+        }
+        if (!artigoId) return;
+        if (!pendente && document.getElementById("leituraIndividual")) return;
 
         try {
 
@@ -145,6 +126,7 @@ try {
                 </div>
             `;
 
+            document.getElementById("leituraIndividual")?.remove();
             document.body.appendChild(painel);
 
             const legislacao = artigo.legislacao === "LEP"
@@ -238,6 +220,15 @@ destino.searchParams.set(
             );
 
             window.scrollTo(0, 0);
+            if (pendente) {
+                const atual = new URL(window.location.href);
+                atual.searchParams.delete("modo");
+                atual.searchParams.set("artigoId", artigo.id);
+                atual.searchParams.set("artigo", artigo.id);
+                atual.searchParams.set("pagina", artigo.pagina);
+                history.replaceState(history.state, "", atual.href);
+                try { await operarCliquePendente("confirmar", pendente.token); } catch (erro) { console.warn(erro); }
+            }
 
             console.log(
                 "Leitura individual ativada:",
@@ -256,17 +247,16 @@ destino.searchParams.set(
         }
     }
 
-    if (document.readyState === "loading") {
-
-        document.addEventListener(
-            "DOMContentLoaded",
-            abrirLeituraIndividual
-        );
-
-    } else {
-
-        abrirLeituraIndividual();
-
+    if (navigator.serviceWorker) {
+        navigator.serviceWorker.addEventListener("message", event => {
+            if (event.data?.tipo === "ABRIR_ARTIGO_NOTIFICADO") solicitarLeitura(event.data.clique);
+        });
     }
-
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") solicitarLeitura();
+    });
+    window.addEventListener("pageshow", () => solicitarLeitura());
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => solicitarLeitura());
+    } else solicitarLeitura();
 })();

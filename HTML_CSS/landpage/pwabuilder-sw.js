@@ -1,4 +1,4 @@
-importScripts("./js/database.js");
+importScripts("./js/database.js?v=ios1");
 
 // Instalação do Service Worker
 
@@ -124,107 +124,38 @@ try {
 
 
 // Abertura do artigo ao pressionar a notificação
-
-self.addEventListener("notificationclick", (event) => {
-
+self.addEventListener("notificationclick", event => {
     event.notification.close();
-
-    event.waitUntil((async () => {
-
-        const dados = event.notification.data || {};
-
-        // Registra o clique na notificação
-
-try {
-
-    await registrarArtigoAberto(dados);
-
-} catch (erro) {
-
-    console.error(
-        "Erro ao registrar abertura:",
-        erro
-    );
-
-}
-
-        const url = new URL(
-            "/",
-            self.location.origin
-        );
-
-        const pagina = Number(dados.pagina);
-
-        // Identifica a página do artigo
-
-        if (Number.isInteger(pagina) && pagina >= 1) {
-
-            url.searchParams.set(
-                "pagina",
-                String(pagina)
-            );
-
-        }
-
-        // Identifica o artigo para destaque
-
-        if (dados.artigoId) {
-
-            url.searchParams.set(
-                "artigo",
-                dados.artigoId
-            );
-
-        }
-
-        // Verifica se o aplicativo já está aberto
-
-        const janelas = await self.clients.matchAll({
-
-            type: "window",
-
-            includeUncontrolled: true
-
-        });
-
-        const janela = janelas.find(cliente =>
-
-            new URL(cliente.url).origin === url.origin &&
-
-            new URL(cliente.url).pathname === "/"
-
-        );
-
-        // Reutiliza a janela existente
-
+    const dados = event.notification.data || {};
+    const url = new URL("/", self.location.origin);
+    const pagina = Number(dados.pagina);
+    const artigoId = typeof dados.artigoId === "string" ? dados.artigoId : "";
+    if (Number.isInteger(pagina) && pagina >= 1) url.searchParams.set("pagina", String(pagina));
+    if (artigoId) {
+        url.searchParams.set("artigo", artigoId);
+        url.searchParams.set("artigoId", artigoId);
+    }
+    const clique = { artigoId, token: Date.now() + "-" + Math.random(), data: Date.now() };
+    // Inicia a gravação e a abertura em paralelo, sem esperar o histórico.
+    const gravacao = artigoId ? operarCliquePendente("salvar", clique).catch(console.warn) : Promise.resolve();
+    const abertura = (async () => {
+        const janelas = await self.clients.matchAll({type: "window", includeUncontrolled: true});
+        const janela = janelas.find(c => new URL(c.url).origin === url.origin && new URL(c.url).pathname === "/");
         if (janela) {
-
             try {
-
-                const destino = await janela.navigate(
-                    url.href
-                );
-
-                if (destino) {
-
-                    await destino.focus();
-
-                    return;
-
+                await janela.focus();
+                if (artigoId) {
+                    await gravacao;
+                    janela.postMessage({tipo: "ABRIR_ARTIGO_NOTIFICADO", clique});
                 }
-
-            } catch (erro) {
-
-                console.warn(erro);
-
-            }
-
+                const destino = await janela.navigate(url.href);
+                if (destino) return;
+            } catch (erro) { console.warn(erro); }
         }
-
-        // Abre uma nova janela
-
-        await self.clients.openWindow(url.href);
-
-    })());
-
+        const destino = await self.clients.openWindow(url.href);
+        await gravacao;
+        if (destino && artigoId) destino.postMessage({tipo: "ABRIR_ARTIGO_NOTIFICADO", clique});
+    })();
+    const historico = registrarArtigoAberto(dados).catch(console.warn);
+    event.waitUntil(Promise.allSettled([gravacao, abertura, historico]));
 });

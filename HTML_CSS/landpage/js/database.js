@@ -586,3 +586,29 @@ async function sincronizarProgressoOficial(progresso) {
     });
 
 }
+
+
+// Caixa de entrada local para cliques em notificações (sem migrar LeituraDiaria).
+function operarCliquePendente(acao, valor) {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open("ConcursoDirecionamento", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("cliques");
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+            const banco = req.result;
+            const tx = banco.transaction("cliques", acao === "ler" ? "readonly" : "readwrite");
+            const store = tx.objectStore("cliques");
+            let resultado = null;
+            if (acao === "salvar") store.put(valor, "ultimo");
+            else {
+                const leitura = store.get("ultimo");
+                leitura.onsuccess = () => {
+                    resultado = leitura.result || null;
+                    if (acao === "confirmar" && resultado?.token === valor) store.delete("ultimo");
+                };
+            }
+            tx.oncomplete = () => { banco.close(); resolve(resultado); };
+            tx.onabort = () => { banco.close(); reject(tx.error); };
+        };
+    });
+}

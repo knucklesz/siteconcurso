@@ -104,11 +104,17 @@ body.modo-leitura-individual
 #leituraTexto {
     font-size: 19px;
     line-height: 1.8;
-    color: #243746;
+    color: #292719;
     text-align: left;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     user-select: text;
+
+    /* Destaque para leitura */
+    background-color: #fff3b0;
+    border-left: 5px solid #e5b92e;
+    border-radius: 6px;
+    padding: 18px 15px;
 }
 
 #leituraPagina {

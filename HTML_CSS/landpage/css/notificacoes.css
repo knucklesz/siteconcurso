@@ -1,0 +1,31 @@
+/* Painel compartilhado entre PDF e leitura individual. */
+body.modo-leitura-individual > #painelNotificacoes[open] { display: block !important; }
+.leitura-cabecalho { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#abrirNotificacoesLeitura { flex:0 0 44px; cursor:pointer; }
+#painelNotificacoes { box-sizing:border-box; margin:auto; max-width:440px; max-height:85vh; max-height:85dvh; padding:24px; color:#102c3c; overscroll-behavior:contain; }
+#painelNotificacoes:not([open]) { display:none; }
+#painelNotificacoes .cabecalhoPainel h2 { font-size:23px; letter-spacing:-.4px; }
+#painelNotificacoes .descricaoPainel { margin:12px 0 20px; }
+#painelNotificacoes button { cursor:pointer; }
+#painelNotificacoes #ativarNotificacoes, #painelNotificacoes #ativarPush { background:#eaf4f5; color:#075e68; border:1px solid #c8e2e5; }
+#painelNotificacoes #ativarNotificacoes:hover, #painelNotificacoes #ativarPush:hover { background:#dceef0; }
+#preferenciasPush { margin:4px 0 0; min-width:0; }
+#preferenciasPush fieldset { display:grid; gap:16px; min-width:0; margin:0; padding:16px; border:1px solid #dce7ea; border-radius:14px; background:#f4f8f8; }
+#preferenciasPush legend { padding:0 6px; font-size:14px; font-weight:700; color:#087e8b; }
+#preferenciasPush .pref-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid #dce7ea; cursor:pointer; }
+#preferenciasPush .pref-toggle strong { font-size:14px; }
+#preferenciasPush .pref-toggle small { display:block; margin-top:5px; line-height:1.45; }
+#prefAtiva { appearance:none; -webkit-appearance:none; position:relative; flex:0 0 46px; width:46px; height:28px; margin:0; border:1px solid #9aadb5; border-radius:20px; background:#9aadb5; cursor:pointer; }
+#prefAtiva::before { content:""; position:absolute; width:20px; height:20px; top:3px; left:3px; background:white; border-radius:50%; box-shadow:0 1px 3px #0002; }
+#prefAtiva:checked { background:#087e8b; border-color:#087e8b; }
+#prefAtiva:checked::before { transform:translateX(18px); }
+#preferenciasPush .pref-campo { display:flex; flex-direction:column; gap:7px; min-width:0; font-size:13px; font-weight:600; }
+#preferenciasPush select { width:100%; min-height:46px; box-sizing:border-box; padding:10px; border:1px solid #cbdce0; border-radius:10px; background:#fff; color:#102c3c; font:inherit; font-size:16px; cursor:pointer; }
+#prefFixos, #prefIntervalo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#prefFixos[hidden], #prefIntervalo[hidden], #preferenciasPush[hidden] { display:none !important; }
+#preferenciasPush small { color:#526571; font-size:12px; }
+#preferenciasPush button { background:#087e8b; min-height:50px; }
+#painelNotificacoes :focus-visible, #abrirNotificacoesLeitura:focus-visible { outline:3px solid #24a5b4; outline-offset:3px; }
+#prefStatus, #statusPush { margin:0; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+#prefStatus:empty, #statusPush:empty { display:none; }
+@media(max-width:360px) { #painelNotificacoes { padding:16px; } #preferenciasPush fieldset { padding:12px; } #prefFixos,#prefIntervalo { grid-template-columns:1fr; } }

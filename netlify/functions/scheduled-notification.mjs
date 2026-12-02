@@ -22,6 +22,7 @@ export default async () => {
         const resposta = await enviarNotificacoes({
 
             httpMethod: "POST",
+            automatico: true,
 
             headers: {
                 authorization: `Bearer ${token}`

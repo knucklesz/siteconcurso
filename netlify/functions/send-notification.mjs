@@ -1,3 +1,4 @@
+import { devido } from "./preferencias-lib.mjs";
 
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -82,8 +83,9 @@ export const handler = async (event) => {
                 auth,
                 proximo_artigo,
                 ultimo_artigo_enviado,
-                ultimo_envio
-            `);
+                ultimo_envio,
+                preferencias
+            `).eq("ativo", true);
 
         if (error) {
 
@@ -102,11 +104,15 @@ export const handler = async (event) => {
         let falhasLiberacao = 0;
 
         const resultados = [];
+        const automatico = event.automatico === true;
+        const agora = new Date();
+        let foraHorario = 0;
 
         // Processamento das inscrições
 
         for (const inscricao of inscricoes) {
 
+            if (inscricao.preferencias?.ativa === false || (automatico && !devido(inscricao.preferencias, agora, inscricao.ultimo_envio))) { foraHorario++; continue; }
             const ordemAtual =
                 inscricao.proximo_artigo ?? 1;
 
@@ -171,6 +177,9 @@ export const handler = async (event) => {
 
             try {
 
+                const {data: atual, error: erroAtual} = await supabase.from("push_subscriptions").select("preferencias,ultimo_envio,ativo").eq("id",inscricao.id).eq("bloqueio_token",bloqueioToken).maybeSingle();
+                if (erroAtual) { falhas++; continue; }
+                if (!atual?.ativo || atual.preferencias?.ativa === false || (automatico && !devido(atual.preferencias, agora, atual.ultimo_envio))) { foraHorario++; continue; }
                 const artigo = artigos[indice];
 
                 const proximaOrdem =
@@ -354,6 +363,7 @@ export const handler = async (event) => {
                 falhasLiberacao === 0,
 
             totalArtigos: artigos.length,
+            foraHorario,
 
             dispositivos: inscricoes.length,
 

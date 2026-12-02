@@ -105,6 +105,7 @@ status.textContent =
 
 
         console.log("Inscrição Web Push concluída.");
+        window.dispatchEvent(new Event("pushInscrito"));
 
         await sincronizarProgressoRemoto();
 

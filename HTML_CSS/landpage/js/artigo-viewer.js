@@ -83,9 +83,10 @@ try {
 
                     <header class="leitura-cabecalho">
 
-                        <span>Concurso Estudo</span>
-
-                        <small>Revisão de legislação</small>
+                        <div>
+                            <span>Concurso Estudo</span>
+                            <small>Revisão de legislação</small>
+                        </div>
 
                     </header>
 
@@ -128,6 +129,15 @@ try {
 
             document.getElementById("leituraIndividual")?.remove();
             document.body.appendChild(painel);
+
+            // Reutiliza o ícone e os controles do painel original.
+            const sinoOriginal = document.getElementById("abrirNotificacoes");
+            if (sinoOriginal) {
+                const sino = sinoOriginal.cloneNode(true);
+                sino.id = "abrirNotificacoesLeitura";
+                sino.addEventListener("click", () => sinoOriginal.click());
+                painel.querySelector(".leitura-cabecalho").appendChild(sino);
+            }
 
             const legislacao = artigo.legislacao === "LEP"
                 ? "Lei de Execução Penal"
